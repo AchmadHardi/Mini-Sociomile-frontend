@@ -1,70 +1,126 @@
-# Getting Started with Create React App
+Mini Sociomile – Ticketing System
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+📌 Deskripsi
 
-## Available Scripts
+Mini Sociomile adalah aplikasi ticketing sederhana berbasis web yang terdiri dari:
 
-In the project directory, you can run:
+Backend API menggunakan Go (Gin)
 
-### `npm start`
+Frontend menggunakan React
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+Authentication menggunakan JWT
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+Database MySQL
 
-### `npm test`
+Aplikasi ini memungkinkan user untuk login, membuat ticket, dan melihat daftar ticket miliknya.
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+🚀 Cara Menjalankan Aplikasi
+1️⃣ Persiapan
 
-### `npm run build`
+Pastikan sudah terinstall:
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+Go ≥ 1.20
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+Node.js ≥ 18
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+MySQL ≥ 8
 
-### `npm run eject`
+Git
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+2️⃣ Setup Database
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+Buat database:
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+CREATE DATABASE sociomile;
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
 
-## Learn More
+Tabel utama:
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+CREATE TABLE tickets (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  tenant_id BIGINT NOT NULL,
+  title VARCHAR(255) NOT NULL,
+  description TEXT NOT NULL,
+  status VARCHAR(50) DEFAULT 'open',
+  priority VARCHAR(50) DEFAULT 'medium',
+  assigned_agent_id BIGINT NULL,
+  customer_id BIGINT NOT NULL,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+3️⃣ Menjalankan Backend
 
-### Code Splitting
+Masuk ke folder backend:
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
+cd backend
+go mod tidy
+go run cmd/server/main.go
 
-### Analyzing the Bundle Size
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
+Backend berjalan di:
 
-### Making a Progressive Web App
+http://localhost:8080
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
+4️⃣ Menjalankan Frontend
 
-### Advanced Configuration
+Masuk ke folder frontend:
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
+cd frontend
+npm install
+npm start
 
-### Deployment
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
+Frontend berjalan di:
 
-### `npm run build` fails to minify
+http://localhost:3000
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+🔐 Environment Variables
+Backend (config/config.go)
+DBUser = "root"
+DBPass = ""
+DBHost = "127.0.0.1"
+DBPort = "3306"
+DBName = "sociomile"
+JWT_SECRET = "secret-key"
+
+
+⚠️ Untuk production, WAJIB menggunakan .env dan tidak hardcode.
+
+Frontend
+REACT_APP_API_URL=http://localhost:8080
+
+
+Digunakan di:
+
+baseURL: process.env.REACT_APP_API_URL
+
+📡 Daftar Endpoint API
+🔑 Authentication
+Method	Endpoint	Description
+POST	/auth/login	Login user
+
+Request
+
+{
+  "email": "agent@sociomile.test",
+  "password": "123456"
+}
+
+🎫 Tickets (Protected – JWT Required)
+Method	Endpoint	Description
+GET	/tickets	List ticket user
+POST	/tickets	Create ticket
+PUT	/tickets/:id/status	Update status ticket
+
+Header
+
+Authorization: Bearer <token>
+
+
+Create Ticket Request
+
+{
+  "title": "Error login",
+  "description": "Tidak bisa login di aplikasi",
+  "priority": "high"
+}"# Mini-Sociomile-frontend" 
